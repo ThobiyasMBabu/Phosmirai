@@ -1,117 +1,160 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
 import { ArrowRight, CheckCircle2, Globe, Instagram, Linkedin, Mail, MapPin, Phone, Send } from 'lucide-react'
 import { about, activities, contact, gallery, site } from '../content'
-import { Img, Logo, Magnetic, Reveal, SectionHead, Tilt } from './ui'
+import { Img, Magnetic, Reveal, SectionHead, Tilt } from './ui'
 import FlexCarousel from './FlexCarousel'
 import GradientASCII from './GradientASCII'
 import ElectricLogo from './ElectricLogo'
 
 /* ---------------- HOME ---------------- */
-export function Home() {
-  const dots = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ l: (i * 47) % 100, t: 40 + ((i * 29) % 55), d: (i % 7) * 1.1 })), [])
-  const taglineParts = site.tagline.split(' Securing ')
+function HeroArtwork() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const context = canvas?.getContext('2d', { willReadFrequently: true })
+    if (!canvas || !context) return
+
+    const image = new Image()
+    image.onload = () => {
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      context.drawImage(image, 0, 0)
+
+      const frame = context.getImageData(0, 0, canvas.width, canvas.height)
+      const pixels = frame.data
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i]
+        const g = pixels[i + 1]
+        const b = pixels[i + 2]
+        const distance = Math.hypot(r - 71, g - 112, b - 76)
+
+        if (distance < 28) pixels[i + 3] = 0
+        else if (distance < 44) pixels[i + 3] *= (distance - 28) / 16
+      }
+
+      context.putImageData(frame, 0, 0)
+    }
+    image.src = '/images/hero1.png'
+  }, [])
+
   return (
-    <section id="home" className="relative isolate flex min-h-screen flex-col overflow-hidden bg-navy2 px-5 pb-10 pt-24 md:px-10 md:pb-0 md:pt-24">
-      {dots.map((d, i) => <span key={i} className="dot" style={{ left: `${d.l}%`, top: `${d.t}%`, animationDelay: `${d.d}s` }} />)}
+    <canvas
+      ref={canvasRef}
+      role="img"
+      aria-label="Cybernetic character used in the PHOSMIRAI hero"
+      className="h-full w-full"
+    />
+  )
+}
+
+export function Home() {
+  const reducedMotion = useReducedMotion()
+  return (
+    <section id="home" className="hero-section relative isolate min-h-[860px] overflow-hidden bg-black text-white md:min-h-screen">
       <GradientASCII
         aria-hidden="true"
-        className="pointer-events-none opacity-10"
+        className="pointer-events-none opacity-[0.14]"
         style={{ position: 'absolute', inset: 0, zIndex: 0 }}
         colors={['#8B1B73', '#FF2BC2', '#20E8FF', '#F6F8FF']}
         shape="horizon"
-        cellSize={22}
-        density={0.55}
+        cellSize={26}
+        density={0.42}
         glyphOpacity={0.6}
-        gradientOpacity={0.45}
-        glow={0.16}
-        flow={0.4}
-        speed={0.45}
+        gradientOpacity={0.35}
+        glow={0.12}
+        flow={0.25}
+        speed={0.35}
         grain={0.03}
         mouseInteraction={false}
         clickEffect="none"
       />
-      <motion.div aria-hidden className="glass absolute left-[8%] top-[22%] hidden h-28 w-28 rotate-12 !rounded-3xl lg:block" animate={{ y: [0, -22, 0], rotateX: [12, -12, 12], rotateY: [-18, 18, -18], rotate: [12, 20, 12] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} style={{ transformPerspective: 700, transformStyle: 'preserve-3d' }} />
-      <motion.div aria-hidden className="glass absolute bottom-[16%] right-[9%] hidden h-20 w-20 rounded-full lg:block" animate={{ y: [0, 26, 0], rotateX: [0, 180, 360], rotateY: [0, 90, 180] }} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }} style={{ transformPerspective: 700, transformStyle: 'preserve-3d' }} />
-      <motion.div aria-hidden className="glass absolute right-[14%] top-[20%] hidden h-16 w-36 -rotate-6 !rounded-2xl lg:block" animate={{ y: [0, -16, 0], rotateX: [0, 14, 0], rotateY: [0, -20, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }} style={{ transformPerspective: 700, transformStyle: 'preserve-3d' }} />
+      <div aria-hidden className="hero-grid pointer-events-none absolute inset-0 z-[1]" />
+      <div aria-hidden className="hero-horizon pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[38%]" />
 
-      <Tilt className="relative z-20 mx-auto flex h-14 w-40 items-center justify-center" max={6}>
-        <motion.div initial={{ opacity: 0, scale: 0.8, filter: 'blur(12px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} whileHover={{ rotateY: 12, rotateX: -8, scale: 1.08, transition: { duration: 0.25 } }} transition={{ delay: 1.6, duration: 1 }} className="flex h-full w-full items-center justify-center" style={{ transformPerspective: 600, transformStyle: 'preserve-3d' }}>
-          <Logo className="max-h-8 w-[82%] object-contain" />
+      <div className="relative z-10 mx-auto min-h-[860px] max-w-[1600px] md:min-h-screen">
+        <motion.p
+          initial={{ opacity: 0, x: -24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 1.1, duration: 0.7 }}
+          className="absolute left-5 top-28 z-20 text-[9px] font-semibold uppercase tracking-[0.42em] text-cyan/80 sm:left-10 md:left-[6%] md:top-[16%]"
+        >
+          Digital intelligence / Human possibility
+        </motion.p>
+
+        <motion.h1
+          aria-label="PHOSMIRAI"
+          initial={{ opacity: 0, x: -60, filter: 'blur(10px)' }}
+          animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+          transition={{ delay: 1.35, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          className="hero-title absolute left-5 top-[19%] z-10 whitespace-nowrap font-display text-[18vw] font-semibold uppercase leading-none tracking-[-0.075em] text-white sm:left-10 md:left-[5%] md:top-[31%] md:text-[10.5vw] lg:text-[9.4vw]"
+        >
+          PHOSMIRAI
+        </motion.h1>
+
+        <motion.div
+          className="hero-artwork absolute -right-[22%] top-[21%] z-20 h-[54%] w-[96%] sm:-right-[14%] sm:w-[82%] md:right-[2%] md:top-[13%] md:h-[82%] md:w-[61%] lg:right-[-5%] lg:w-[58%]"
+          initial={{ opacity: 0, x: 90, scale: 0.92, filter: 'blur(14px)' }}
+          animate={{
+            opacity: 1,
+            x: 0,
+            scale: 1,
+            filter: 'blur(0px)',
+            y: reducedMotion ? 0 : [0, -12, 0],
+          }}
+          transition={{
+            opacity: { delay: 1.45, duration: 0.9 },
+            x: { delay: 1.45, duration: 1, ease: [0.22, 1, 0.36, 1] },
+            scale: { delay: 1.45, duration: 1, ease: [0.22, 1, 0.36, 1] },
+            filter: { delay: 1.45, duration: 0.9 },
+            y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+          }}
+        >
+          <HeroArtwork />
+          <span aria-hidden className="hero-scanline" />
         </motion.div>
-      </Tilt>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-8 py-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)_minmax(0,0.9fr)] md:items-stretch md:gap-4 md:py-0 lg:gap-5 xl:gap-8">
-        <div className="relative z-20 py-2 text-center md:text-left">
-          <h1 className="max-w-none font-display text-3xl font-extrabold uppercase leading-[1.08] tracking-[-0.045em] sm:text-4xl md:text-2xl xl:text-3xl" aria-label={site.tagline}>
-            <motion.span
-              aria-hidden
-              className="block"
-              initial={{ opacity: 0, y: 40, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              whileHover={{ y: -7, rotateY: 22, scale: 1.02, transition: { duration: 0.2 } }}
-              transition={{ delay: 1.8, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformPerspective: 500, transformStyle: 'preserve-3d' }}
-            >
-              {taglineParts[0]}
-              {taglineParts.length > 1 && ' '}
-              {taglineParts.length > 1 && (
-                <span className="block">Securing {taglineParts.slice(1).join(' Securing ')}</span>
-              )}
-            </motion.span>
-          </h1>
-
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.9, duration: 0.8 }} className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center md:justify-start">
-            <Magnetic><motion.a href="#about" whileHover={{ rotateX: -8, rotateY: 7, scale: 1.04 }} whileTap={{ scale: 0.97 }} style={{ transformPerspective: 600, transformStyle: 'preserve-3d' }} className="btn btn-primary w-full !px-4 !py-2.5 text-xs justify-center sm:w-auto">Explore More <ArrowRight size={16} /></motion.a></Magnetic>
-            <Magnetic><motion.a href="#contact" whileHover={{ rotateX: -8, rotateY: -7, scale: 1.04 }} whileTap={{ scale: 0.97 }} style={{ transformPerspective: 600, transformStyle: 'preserve-3d' }} className="btn btn-glass w-full !px-4 !py-2.5 text-xs justify-center sm:w-auto">Contact Us</motion.a></Magnetic>
-          </motion.div>
-        </div>
-
-        <div className="relative mx-auto aspect-square w-[min(88vw,540px)] max-w-full md:w-full md:max-w-[560px] md:self-center md:translate-y-2">
-          <div aria-hidden="true" className="hero-robot-aura pointer-events-none absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgba(255,43,194,.28),rgba(32,232,255,.16)_38%,transparent_72%)] blur-3xl" />
-          <motion.div
-            role="img"
-            aria-label="Electric Phosmirai bird mark"
-            className="hero-bird absolute inset-0 h-full w-full"
-            initial={{ opacity: 0, scale: 0.82, filter: 'blur(12px)' }}
-            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', y: [0, -8, 0] }}
-            transition={{
-              opacity: { delay: 1.4, duration: 0.9 },
-              scale: { delay: 1.4, duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-              filter: { delay: 1.4, duration: 0.9 },
-              y: { duration: 5, repeat: Infinity, ease: 'easeInOut' }
-            }}
-          >
-            <ElectricLogo
-              src="/images/hero-bird.png"
-              color="#20E8FF"
-              glowColor="#FF2BC2"
-              scale={0.9}
-              intensity={1.2}
-              glow={1.15}
-              thickness={1.8}
-              strands={4}
-              bend={0.5}
-              crackle={1.4}
-              arcs={1}
-              flicker={0.55}
-              fill={0.16}
-              speed={2}
-              interactive
-              cursorIntensity={0.75}
-              cursorRadius={110}
-            />
-          </motion.div>
-        </div>
-
-        <div className="relative z-20 flex h-full flex-col items-center justify-end py-2 text-center md:items-end md:text-right">
-          <motion.p initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.8, duration: 0.8 }} className="mx-auto max-w-[360px] text-sm leading-7 text-white/85 sm:text-base sm:leading-8 md:mx-0 md:text-sm md:leading-7 xl:text-base">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 2.15, duration: 0.8 }}
+          className="absolute bottom-12 left-5 z-30 w-[calc(100%-2.5rem)] sm:left-10 sm:w-[72%] md:bottom-[10%] md:left-[6%] md:w-[35%] lg:w-[31%]"
+        >
+          <p className="font-heroTagline text-2xl font-medium leading-tight tracking-[-0.02em] text-white sm:text-3xl md:text-[clamp(1.75rem,2.4vw,3.25rem)]">
+            {site.tagline}
+          </p>
+          <p className="mt-4 max-w-[35rem] font-heroBody text-xs leading-6 text-white/70 sm:text-sm sm:leading-7 md:text-[clamp(.72rem,.9vw,.95rem)]">
             {site.intro}
-          </motion.p>
-          <motion.a href="#about" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.5, duration: 0.8 }} whileHover={{ scale: 1.05, boxShadow: '0 0 28px rgba(255,43,194,.4)' }} whileTap={{ scale: 0.97 }} className="btn btn-primary mt-6 !px-4 !py-2.5 text-xs justify-center">
-            Read More <ArrowRight size={16} />
-          </motion.a>
-        </div>
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Magnetic>
+              <motion.a href="#about" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="btn btn-primary !px-5 !py-2.5 text-xs">
+                Explore More <ArrowRight size={15} />
+              </motion.a>
+            </Magnetic>
+            <Magnetic>
+              <motion.a href="#contact" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="btn btn-glass !px-5 !py-2.5 text-xs">
+                Contact Us
+              </motion.a>
+            </Magnetic>
+          </div>
+        </motion.div>
+
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.3, duration: 0.8 }}
+          className="absolute right-5 top-[22%] z-30 hidden w-36 text-right font-heroMono text-[8px] uppercase tracking-[0.26em] text-white/45 md:block lg:right-[3%]"
+        >
+          <div className="mb-3 h-px w-full bg-gradient-to-l from-cyan/70 to-transparent" />
+          <p>System / 04</p>
+          <p className="mt-1 text-cyan/70">Live interface</p>
+          <div className="mt-4 flex justify-end gap-1">
+            {Array.from({ length: 8 }, (_, i) => <span key={i} className="hero-meter" style={{ animationDelay: `${i * 0.12}s` }} />)}
+          </div>
+        </motion.div>
       </div>
     </section>
   )
