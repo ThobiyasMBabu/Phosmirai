@@ -52,7 +52,7 @@ function HeroArtwork() {
 export function Home() {
   const reducedMotion = useReducedMotion()
   return (
-    <section id="home" className="hero-section relative isolate min-h-[860px] overflow-hidden bg-black text-white md:min-h-screen">
+    <section id="home" className="hero-section relative isolate min-h-[860px] overflow-hidden text-white md:min-h-screen">
       <GradientASCII
         aria-hidden="true"
         className="pointer-events-none opacity-[0.14]"
@@ -85,6 +85,7 @@ export function Home() {
 
         <motion.h1
           aria-label="PHOSMIRAI"
+          
           initial={{ opacity: 0, x: -60, filter: 'blur(10px)' }}
           animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
           transition={{ delay: 1.35, duration: 1, ease: [0.22, 1, 0.36, 1] }}
@@ -163,7 +164,7 @@ export function Home() {
 /* ---------------- ABOUT ---------------- */
 export function About() {
   return (
-    <section id="about" className="relative overflow-hidden bg-navy px-5 py-20 sm:py-24 lg:py-28">
+    <section id="about" className="theme-section relative overflow-hidden px-5 py-20 sm:py-24 lg:py-28">
       <div className="relative z-10 mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
         <div>
           <SectionHead title="About Us" className="mb-0" size="large" />
@@ -188,15 +189,15 @@ export function About() {
 /* ---------------- WHAT WE DO ---------------- */
 export function WhatWeDo() {
   return (
-    <section id="what" className="relative overflow-hidden bg-[#08050b] px-5 py-20 text-white sm:py-24 lg:py-28">
+    <section id="what" className="theme-section-alt relative overflow-hidden px-5 py-20 text-white sm:py-24 lg:py-28">
       <div className="relative z-10 mx-auto max-w-6xl">
         <SectionHead title="What We Do" />
         <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-14">
           {activities.map((a, i) => (
             <Reveal key={a.title + i} delay={(i % 3) * 0.08} className={i === 0 ? 'lg:col-span-7' : i === 1 ? 'lg:col-span-5' : 'lg:col-span-4'}>
               <Tilt className="group h-full">
-                <div className="overflow-hidden rounded-2xl">
-                  <Img src={a.image} alt={a.title} className={`w-full object-cover transition-transform duration-700 group-hover:scale-110 ${i < 2 ? 'aspect-[16/10]' : 'aspect-[4/3]'}`} />
+                <div className="overflow-hidden rounded-2xl bg-black/40">
+                  <Img src={a.image} alt={a.title} className={`h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03] ${i < 2 ? 'aspect-[16/10]' : 'aspect-[4/3]'}`} />
                 </div>
                 <div className="pt-5">
                   <h3 className="font-display text-xl font-bold leading-tight text-white sm:text-2xl">{a.title}</h3>
@@ -319,7 +320,7 @@ export function Journey() {
   }))
 
   return (
-    <section id="journey" className="relative overflow-hidden bg-navy px-5 py-20 sm:py-24 lg:py-28">
+    <section id="journey" className="theme-section relative overflow-hidden px-5 py-20 sm:py-24 lg:py-28">
       <div className="relative z-10 mx-auto max-w-7xl">
         <SectionHead title="Our Journey" className="mb-3" size="large" />
         <FlexCarousel
@@ -382,7 +383,7 @@ export function Contact() {
   )
   const rows = [[Mail, contact.email, `mailto:${contact.email}`], [Phone, contact.phone, `tel:${contact.phone}`], [MapPin, contact.location]]
   return (
-    <section id="contact" className="relative overflow-hidden bg-navy2 px-5 py-20 sm:py-24 lg:py-28">
+    <section id="contact" className="theme-section-alt relative overflow-hidden px-5 py-20 sm:py-24 lg:py-28">
       <div className="relative z-10 mx-auto max-w-7xl">
         <SectionHead title="Contact Us" />
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
@@ -435,7 +436,7 @@ export function Contact() {
 
 export function ElectricLogoSection() {
   return (
-    <section aria-label={`${site.name} logo`} className="relative overflow-hidden border-t border-white/10 bg-[#08050b] px-5 py-8 sm:py-10">
+    <section aria-label={`${site.name} logo`} className="theme-section-alt relative overflow-hidden border-t border-white/10 px-5 py-8 sm:py-10">
       <div className="mx-auto flex h-48 max-w-5xl items-center justify-center sm:h-56 lg:h-64">
         <div role="img" aria-label={`${site.name} logo with electric effects`} className="h-full w-full">
           <ElectricLogo

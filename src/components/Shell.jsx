@@ -1,9 +1,69 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import gsap from 'gsap'
 import { nav } from '../content'
 import { Logo } from './ui'
+import { useTheme } from '../theme'
+
+function ThemeToggle() {
+  const { theme, setTheme } = useTheme()
+  const [transition, setTransition] = useState(null)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const toggle = (event) => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    const rect = event.currentTarget.getBoundingClientRect()
+    setTheme(nextTheme)
+    if (reducedMotion) return
+    setTransition({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      target: nextTheme,
+    })
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        className="theme-toggle"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={theme}
+            initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </motion.span>
+        </AnimatePresence>
+      </button>
+      <AnimatePresence>
+        {transition && (
+          <motion.span
+            aria-hidden
+            className="theme-transition-overlay"
+            initial={{ scale: 0, opacity: 1 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.82, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              left: transition.x,
+              top: transition.y,
+              background: transition.target === 'light' ? '#F5F8FC' : '#050505',
+            }}
+            onAnimationComplete={() => setTransition(null)}
+          />
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
 
 export function Loader({ onDone }) {
   const r = useRef(null)
@@ -16,7 +76,7 @@ export function Loader({ onDone }) {
     return () => ctx.revert()
   }, [onDone])
   return (
-    <div ref={r} className="fixed inset-0 z-[100] grid place-items-center bg-navy2">
+    <div ref={r} className="theme-loader fixed inset-0 z-[100] grid place-items-center">
       <div className="flex flex-col items-center gap-8">
         <div className="ld-logo"><Logo className="h-20" /></div>
         <div className="h-[3px] w-48 overflow-hidden rounded-full bg-white/15">
@@ -71,7 +131,7 @@ export function Navbar() {
     return () => io.disconnect()
   }, [])
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-navy2/95 backdrop-blur-xl">
+    <header className="theme-nav fixed inset-x-0 top-0 z-50 border-b border-white/10 backdrop-blur-xl">
       <nav aria-label="Main" className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5 lg:px-10">
         <a href="#home" aria-label="PHOSMIRAI home" className="rounded px-1"><Logo className="h-9" /></a>
         <ul className="hidden items-center gap-1 md:flex">
@@ -85,10 +145,14 @@ export function Navbar() {
               </a>
             </li>
           ))}
+          <li><ThemeToggle /></li>
         </ul>
-        <button className="rounded-full p-2 md:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button className="rounded-full p-2" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </nav>
       <AnimatePresence>
         {open && (
